@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+.env
+data/
+.venv/
+
+# Local runtime output and one-off Feishu authorization material
+*.log
+*-auth-qr.png
+feishu-setup-qr.png
+docx-create-auth.png
+draft_*/
+
+# Editor and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
