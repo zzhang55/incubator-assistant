@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 .env
+.feishu-project-sync.local.json
 data/
 .venv/
 
