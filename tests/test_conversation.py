@@ -128,6 +128,16 @@ class ConversationTests(unittest.TestCase):
         self.assertIn("测试项目", reply)
         self.assertEqual(1, len(self.store.ideas))
 
+    def test_legacy_defer_command_keeps_the_idea_pending(self) -> None:
+        record_id = self.conversation.capture("做一个项目中枢")
+        self.conversation.analyze(record_id, "做一个项目中枢")
+        self.conversation.handle_command("ou-user", "待审核")
+        self.assertTrue(self.conversation.is_command("暂缓 1"))
+        reply = self.conversation.handle_command("ou-user", "暂缓 1")
+        self.assertIn("仍为待审核", reply)
+        self.assertEqual(1, len(self.store.ideas))
+        self.assertEqual([], self.store.updated)
+
     def test_show_renders_the_full_review_detail(self) -> None:
         record_id = self.conversation.capture("做一个项目中枢")
         self.conversation.analyze(record_id, "做一个项目中枢")

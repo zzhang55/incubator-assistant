@@ -25,7 +25,7 @@ class IncubatorStore(Protocol):
 
 
 class IncubatorConversation:
-    _ACTION_PATTERN = re.compile(r"^(看|研究|淘汰|pass|立项)\s*(.+)$", re.IGNORECASE)
+    _ACTION_PATTERN = re.compile(r"^(看|研究|暂缓|淘汰|pass|立项)\s*(.+)$", re.IGNORECASE)
 
     def __init__(self, analyst: OpportunityAnalyst, store: IncubatorStore) -> None:
         self._analyst = analyst
@@ -54,6 +54,8 @@ class IncubatorConversation:
                 return self._show(sender_id, query)
             if command == "研究":
                 return self._start_research(sender_id, query)
+            if command == "暂缓":
+                return self._keep_pending(sender_id, query)
             if command in {"淘汰", "pass"}:
                 return self._set_status(sender_id, query, "已淘汰", "审核后 Pass")
             if command == "立项":
@@ -166,6 +168,13 @@ class IncubatorConversation:
             idea.record_id, "待审核", "已生成方案分析，等待立项或淘汰"
         )
         return f"已为「{detail.title}」生成方案分析。\n状态仍为待审核，可继续立项或 Pass。"
+
+    def _keep_pending(self, sender_id: str, query: str) -> str:
+        try:
+            idea = self._resolve(sender_id, query)
+        except LookupError as error:
+            return str(error)
+        return f"「{idea.title}」仍为待审核。现在不再使用“暂缓”状态，可之后继续查看、研究、立项或 Pass。"
 
     def _approve(self, sender_id: str, query: str) -> str:
         try:
