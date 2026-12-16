@@ -37,7 +37,7 @@ class StubStore:
 
     def capture_idea(self, idea, source="飞书机器人"):
         record_id = "rec-idea"
-        self.ideas[record_id] = IdeaSummary(record_id, idea, "待分析", "", source)
+        self.ideas[record_id] = IdeaSummary(record_id, idea, "待审核", "", source)
         return record_id
 
     def complete_idea_analysis(self, record_id, assessment):
@@ -88,7 +88,7 @@ class ConversationTests(unittest.TestCase):
 
     def test_idea_is_captured_before_analysis(self) -> None:
         record_id = self.conversation.capture("做一个项目中枢")
-        self.assertEqual("待分析", self.store.ideas[record_id].status)
+        self.assertEqual("待审核", self.store.ideas[record_id].status)
         reply = self.conversation.analyze(record_id, "做一个项目中枢")
         self.assertIn("已完成初评", reply)
         self.assertEqual("待审核", self.store.ideas[record_id].status)
@@ -112,11 +112,9 @@ class ConversationTests(unittest.TestCase):
         record_id = self.conversation.capture("做一个项目中枢")
         self.conversation.analyze(record_id, "做一个项目中枢")
         self.conversation.handle_command("ou-user", "待审核")
-        reply = self.conversation.handle_command("ou-user", "研究 1")
-        self.assertIn("研究中", reply)
-        self.assertIn("方案分析已写入灵感库", reply)
+        self.conversation.handle_command("ou-user", "研究 1")
         self.assertEqual(
-            ("rec-idea", "研究中", "已生成方案分析，进入调研阶段"),
+            ("rec-idea", "待审核", "已生成方案分析，等待立项或淘汰"),
             self.store.updated[0],
         )
         self.assertEqual(1, len(self.store.documents))

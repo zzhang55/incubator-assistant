@@ -25,7 +25,7 @@ class IncubatorStore(Protocol):
 
 
 class IncubatorConversation:
-    _ACTION_PATTERN = re.compile(r"^(看|研究|暂缓|淘汰|pass|立项)\s*(.+)$", re.IGNORECASE)
+    _ACTION_PATTERN = re.compile(r"^(看|研究|淘汰|pass|立项)\s*(.+)$", re.IGNORECASE)
 
     def __init__(self, analyst: OpportunityAnalyst, store: IncubatorStore) -> None:
         self._analyst = analyst
@@ -54,8 +54,6 @@ class IncubatorConversation:
                 return self._show(sender_id, query)
             if command == "研究":
                 return self._start_research(sender_id, query)
-            if command == "暂缓":
-                return self._set_status(sender_id, query, "暂缓", "暂缓处理")
             if command in {"淘汰", "pass"}:
                 return self._set_status(sender_id, query, "已淘汰", "审核后 Pass")
             if command == "立项":
@@ -77,8 +75,7 @@ class IncubatorConversation:
             "审核指令：\n"
             "• 待审核：查看等待决策的灵感\n"
             "• 看 <序号>：查看项目概要\n"
-            "• 研究 <序号>：转为研究中\n"
-            "• 暂缓 <序号>：暂时不处理\n"
+            "• 研究 <序号>：补充方案分析，状态仍为待审核\n"
             "• Pass <序号>：标记已淘汰\n"
             "• 立项 <序号>：创建关联项目\n\n"
             "也可以直接问：灵感库里有什么值得做的吗？"
@@ -114,7 +111,7 @@ class IncubatorConversation:
         return (
             f"待审核灵感（{len(ideas)}）：\n\n"
             + "\n".join(rows)
-            + "\n\n回复：看 <序号> / 研究 <序号> / 暂缓 <序号> / Pass <序号> / 立项 <序号>"
+            + "\n\n回复：看 <序号> / 研究 <序号> / Pass <序号> / 立项 <序号>"
         )
 
     def _show(self, sender_id: str, query: str) -> str:
@@ -166,9 +163,9 @@ class IncubatorConversation:
         )
         self._store.save_research_analysis(detail, plan)
         self._store.update_idea_decision(
-            idea.record_id, "研究中", "已生成方案分析，进入调研阶段"
+            idea.record_id, "待审核", "已生成方案分析，等待立项或淘汰"
         )
-        return f"已将「{detail.title}」转为研究中。\n方案分析已写入灵感库。"
+        return f"已为「{detail.title}」生成方案分析。\n状态仍为待审核，可继续立项或 Pass。"
 
     def _approve(self, sender_id: str, query: str) -> str:
         try:

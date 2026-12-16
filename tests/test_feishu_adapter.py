@@ -19,7 +19,7 @@ class FeishuAdapterTests(unittest.TestCase):
 
     def test_card_requires_explicit_human_actions(self) -> None:
         card = FeishuIncubatorAdapter.render_confirmation_card(None, self.assessment)
-        self.assertEqual(card["actions"], ["立项", "暂缓", "继续补充"])
+        self.assertEqual(card["actions"], ["立项", "保留待审核", "继续补充"])
 
     def test_approved_idea_links_to_project_record(self) -> None:
         fields = FeishuIncubatorAdapter.idea_fields(

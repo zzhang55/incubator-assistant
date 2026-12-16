@@ -87,7 +87,7 @@ class FeishuIncubatorAdapter:
                 "主要风险": "；".join(assessment.risks),
                 "建议": assessment.recommendation,
             },
-            "actions": ["立项", "暂缓", "继续补充"],
+            "actions": ["立项", "保留待审核", "继续补充"],
         }
 
     def save_as_idea(self, idea: str, assessment: OpportunityAssessment) -> str:
@@ -105,7 +105,7 @@ class FeishuIncubatorAdapter:
                 "灵感名称": title,
                 "原始描述": idea,
                 "来源": source,
-                "状态": "待分析",
+                "状态": "待审核",
             },
         )
 
@@ -127,7 +127,7 @@ class FeishuIncubatorAdapter:
         )
 
     def update_idea_decision(self, record_id: str, status: str, conclusion: str) -> None:
-        if status not in {"研究中", "暂缓", "已淘汰"}:
+        if status not in {"待审核", "已立项", "已淘汰"}:
             raise ValueError("不支持的灵感状态：" + status)
         self._update_record(
             self.config.ideas_table_id,
@@ -188,7 +188,7 @@ class FeishuIncubatorAdapter:
     def defer_idea(self, idea: str, assessment: OpportunityAssessment) -> str:
         return self._create_record(
             self.config.ideas_table_id,
-            self.idea_fields(idea, assessment, status="暂缓"),
+            self.idea_fields(idea, assessment, status="待审核"),
         )
 
     def approve_and_create_project(self, idea: str, assessment: OpportunityAssessment) -> tuple[str, str]:
@@ -214,7 +214,7 @@ class FeishuIncubatorAdapter:
             self.config.projects_table_id,
             {
                 "项目名称": str(fields.get("灵感名称", "未命名项目")),
-                "阶段": "需求设计",
+                "阶段": "开发中",
                 "项目简介": str(fields.get("AI 初评", fields.get("原始描述", ""))),
                 "当前目标": "补充 PRD，明确首个验证步骤",
                 "主要风险": str(fields.get("主要风险", "")),
@@ -259,7 +259,7 @@ class FeishuIncubatorAdapter:
     def project_fields(assessment: OpportunityAssessment) -> dict[str, Any]:
         return {
             "项目名称": assessment.title,
-            "阶段": "需求设计",
+            "阶段": "开发中",
             "项目简介": assessment.problem,
             "当前目标": assessment.mvp[0],
             "主要风险": "；".join(assessment.risks),
